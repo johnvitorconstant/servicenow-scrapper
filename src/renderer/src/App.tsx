@@ -47,17 +47,17 @@ export default function App(): JSX.Element {
       const rows = tables.slice(0, PREVIEW_WITHOUT_FILTER)
       const hint =
         tables.length > PREVIEW_WITHOUT_FILTER
-          ? `Mostrando as primeiras ${PREVIEW_WITHOUT_FILTER} de ${tables.length} tabelas. Digite para filtrar.`
-          : `${tables.length} tabela(s).`
+          ? `Showing the first ${PREVIEW_WITHOUT_FILTER} of ${tables.length} tables. Type to filter.`
+          : `${tables.length} table(s).`
       return { tableRows: rows, tableListHint: hint }
     }
     const matched = tables.filter((t) => matchesTableFilter(t, q))
     const rows = matched.slice(0, MAX_FILTER_RESULTS)
     let hint = ''
-    if (!matched.length) hint = 'Nenhuma tabela coincide com o filtro.'
+    if (!matched.length) hint = 'No tables match the filter.'
     else if (matched.length > MAX_FILTER_RESULTS)
-      hint = `Mostrando ${MAX_FILTER_RESULTS} de ${matched.length} resultados. Refine o texto para reduzir.`
-    else hint = `${matched.length} resultado(s).`
+      hint = `Showing ${MAX_FILTER_RESULTS} of ${matched.length} matches. Narrow the filter.`
+    else hint = `${matched.length} match(es).`
     return { tableRows: rows, tableListHint: hint }
   }, [tables, tableFilter])
 
@@ -67,7 +67,7 @@ export default function App(): JSX.Element {
     try {
       const cred = readCred()
       if (!cred.instanceUrl.trim() || !cred.username.trim()) {
-        throw new Error('Preencha instância e usuário.')
+        throw new Error('Enter instance URL and username.')
       }
       const list = await window.snapi.listTables(cred)
       setTables(list)
@@ -76,7 +76,7 @@ export default function App(): JSX.Element {
         if (list.some((t) => t.name === prev)) return prev
         return list[0].name
       })
-      setMessage({ type: 'ok', text: `${list.length} tabela(s) carregada(s) de sys_db_object.` })
+      setMessage({ type: 'ok', text: `${list.length} table(s) loaded from sys_db_object.` })
     } catch (e) {
       setTables([])
       setSelectedName('')
@@ -96,11 +96,11 @@ export default function App(): JSX.Element {
   const download = useCallback(async () => {
     setMessage(null)
     if (!selected) {
-      setMessage({ type: 'err', text: 'Selecione uma tabela.' })
+      setMessage({ type: 'err', text: 'Select a table.' })
       return
     }
     if (!outputDir.trim()) {
-      setMessage({ type: 'err', text: 'Escolha a pasta de destino.' })
+      setMessage({ type: 'err', text: 'Choose a destination folder.' })
       return
     }
     setDownloading(true)
@@ -118,7 +118,7 @@ export default function App(): JSX.Element {
       })
       setMessage({
         type: 'ok',
-        text: `${count} registro(s) gravado(s) como ${exportFormat.toUpperCase()} em tabela/escopo/nome-do-registro.${exportFormat} sob:\n${root}`,
+        text: `${count} record(s) saved as ${exportFormat.toUpperCase()} (layout: table/scope/title.${exportFormat}) under:\n${root}`,
       })
     } catch (e) {
       setMessage({ type: 'err', text: e instanceof Error ? e.message : String(e) })
@@ -139,16 +139,16 @@ export default function App(): JSX.Element {
     <div className="app">
       <h1>SNScrapper</h1>
       <p className="sub">
-        Lista tabelas via <code>sys_db_object</code>, aplica encoded query e grava em{' '}
-        <code>pasta/&lt;tabela&gt;/&lt;escopo&gt;/&lt;título&gt;.json</code> ou <code>.xml</code> — um ficheiro por
-        registro (escopo = <code>sys_scope</code>; nome do ficheiro = título do registro, seguro no Windows).
+        Lists tables from <code>sys_db_object</code>, applies an encoded query, and writes{' '}
+        <code>folder/&lt;table&gt;/&lt;scope&gt;/&lt;title&gt;.json</code> or <code>.xml</code> — one file per
+        record (scope from <code>sys_scope</code>; file name from the record title, Windows-safe).
       </p>
 
       <section className="panel">
         <h2>ServiceNow</h2>
         <div className="grid2">
           <div>
-            <label htmlFor="f-instance">URL da instância</label>
+            <label htmlFor="f-instance">Instance URL</label>
             <input
               id="f-instance"
               type="text"
@@ -157,33 +157,33 @@ export default function App(): JSX.Element {
             />
           </div>
           <div>
-            <label htmlFor="f-user">Usuário</label>
+            <label htmlFor="f-user">Username</label>
             <input id="f-user" type="text" autoComplete="username" />
           </div>
           <div style={{ gridColumn: '1 / -1' }}>
-            <label htmlFor="f-pass">Senha</label>
+            <label htmlFor="f-pass">Password</label>
             <input id="f-pass" type="password" autoComplete="current-password" />
           </div>
         </div>
         <div style={{ marginTop: 14 }}>
           <button type="button" className="btn btn-primary" disabled={loadingTables} onClick={loadTables}>
-            {loadingTables ? 'Carregando…' : 'Carregar tabelas'}
+            {loadingTables ? 'Loading…' : 'Load tables'}
           </button>
         </div>
       </section>
 
       <section className="panel">
-        <h2>Exportação</h2>
+        <h2>Export</h2>
         <div className="grid2">
           <div style={{ gridColumn: '1 / -1' }} className="table-picker">
-            <label htmlFor="f-table-filter">Tabela — filtrar por nome, label ou escopo</label>
+            <label htmlFor="f-table-filter">Table — filter by name, label, or scope</label>
             <input
               id="f-table-filter"
               type="search"
               value={tableFilter}
               onChange={(e) => setTableFilter(e.target.value)}
               disabled={!tables.length}
-              placeholder={tables.length ? 'ex.: incident, task, x_snc_' : 'Carregue as tabelas primeiro'}
+              placeholder={tables.length ? 'e.g. incident, task, x_snc_' : 'Load tables first'}
               autoComplete="off"
               spellCheck={false}
             />
@@ -191,7 +191,7 @@ export default function App(): JSX.Element {
             <div
               className="table-picker__list"
               role="listbox"
-              aria-label="Tabelas"
+              aria-label="Tables"
               aria-activedescendant={
                 selectedName && tableRows.some((r) => r.name === selectedName)
                   ? `tbl-${selectedName}`
@@ -199,9 +199,9 @@ export default function App(): JSX.Element {
               }
             >
               {!tables.length ? (
-                <div className="table-picker__empty">Carregue as tabelas na seção acima.</div>
+                <div className="table-picker__empty">Load tables in the section above.</div>
               ) : !tableRows.length ? (
-                <div className="table-picker__empty">Nada para exibir.</div>
+                <div className="table-picker__empty">Nothing to show.</div>
               ) : (
                 tableRows.map((t) => (
                   <button
@@ -224,22 +224,22 @@ export default function App(): JSX.Element {
             </div>
             {selected ? (
               <p className="hint table-picker__selected">
-                Selecionada: <strong>{selected.label}</strong> (<code>{selected.name}</code>)
+                Selected: <strong>{selected.label}</strong> (<code>{selected.name}</code>)
               </p>
             ) : null}
             <p className="hint">
-              Destino: <code>{outputDir.trim() || '…'}</code>
+              Destination: <code>{outputDir.trim() || '…'}</code>
               {selected ? (
                 <>
                   {' '}
-                  + <code>{selected.name}</code> / <code>&lt;escopo (sys_scope)&gt;</code> /{' '}
-                  <code>&lt;título&gt;.json</code> ou <code>.xml</code>
+                  + <code>{selected.name}</code> / <code>&lt;scope (sys_scope)&gt;</code> /{' '}
+                  <code>&lt;title&gt;.json</code> or <code>.xml</code>
                 </>
               ) : null}
             </p>
           </div>
           <div>
-            <label htmlFor="f-limit">Quantidade (máx. 10000)</label>
+            <label htmlFor="f-limit">Row limit (max 10000)</label>
             <input
               id="f-limit"
               type="number"
@@ -250,28 +250,28 @@ export default function App(): JSX.Element {
             />
           </div>
           <div>
-            <label htmlFor="f-fmt">Formato do arquivo</label>
+            <label htmlFor="f-fmt">File format</label>
             <select
               id="f-fmt"
               value={exportFormat}
               onChange={(e) => setExportFormat(e.target.value as 'json' | 'xml')}
             >
-              <option value="json">JSON (um registro por arquivo)</option>
-              <option value="xml">XML (Table API com Accept: application/xml)</option>
+              <option value="json">JSON (one file per record)</option>
+              <option value="xml">XML (Table API with Accept: application/xml)</option>
             </select>
           </div>
           <div>
-            <label htmlFor="f-dv">Campos na API (sysparm_display_value)</label>
+            <label htmlFor="f-dv">API field shape (sysparm_display_value)</label>
             <select
               id="f-dv"
               value={displayValueMode}
               onChange={(e) => setDisplayValueMode(e.target.value as 'value' | 'display' | 'all')}
             >
-              <option value="value">Somente value (valores brutos / sys_ids)</option>
-              <option value="display">Somente display value (quando aplicável)</option>
-              <option value="all">Value e display value (objeto com os dois)</option>
+              <option value="value">Value only (raw values / sys_ids)</option>
+              <option value="display">Display value only (where applicable)</option>
+              <option value="all">Both value and display_value</option>
             </select>
-            <p className="hint">Controla o formato dos campos na resposta JSON da Table API.</p>
+            <p className="hint">Controls how fields appear in the Table API JSON response.</p>
           </div>
           <div className="field-check">
             <label className="field-check__label">
@@ -280,33 +280,35 @@ export default function App(): JSX.Element {
                 checked={includeReferenceLink}
                 onChange={(e) => setIncludeReferenceLink(e.target.checked)}
               />
-              Incluir link de referência (<code>link</code> em campos referência)
+              Include reference <code>link</code> on reference fields
             </label>
-            <p className="hint">Desligado = <code>sysparm_exclude_reference_link=true</code> (comportamento anterior).</p>
+            <p className="hint">
+              Off = <code>sysparm_exclude_reference_link=true</code> (previous default).
+            </p>
           </div>
           <div style={{ gridColumn: '1 / -1' }}>
-            <label htmlFor="f-query">Encoded query (opcional)</label>
+            <label htmlFor="f-query">Encoded query (optional)</label>
             <textarea
               id="f-query"
               value={encodedQuery}
               onChange={(e) => setEncodedQuery(e.target.value)}
-              placeholder="ex.: active=true^ORDERBYsys_created_on"
+              placeholder="e.g. active=true^ORDERBYsys_created_on"
               spellCheck={false}
             />
           </div>
           <div style={{ gridColumn: '1 / -1' }}>
-            <label htmlFor="f-out">Pasta de destino</label>
+            <label htmlFor="f-out">Destination folder</label>
             <div className="row">
-              <input id="f-out" type="text" readOnly value={outputDir} placeholder="Clique em Procurar…" />
+              <input id="f-out" type="text" readOnly value={outputDir} placeholder="Click Browse…" />
               <button type="button" className="btn btn-secondary" onClick={pickFolder}>
-                Procurar…
+                Browse…
               </button>
             </div>
           </div>
         </div>
         <div style={{ marginTop: 14 }}>
           <button type="button" className="btn btn-primary" disabled={downloading} onClick={download}>
-            {downloading ? 'Baixando…' : 'Download'}
+            {downloading ? 'Downloading…' : 'Download'}
           </button>
         </div>
         {message ? (

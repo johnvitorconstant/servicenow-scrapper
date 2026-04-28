@@ -1,15 +1,15 @@
 # SNScrapper
 
-Aplicação desktop (**Electron** + **React**) para listar tabelas via `sys_db_object` no [ServiceNow](https://www.servicenow.com/) e exportar registros pela **Table API** (`/api/now/table/{table}`), em **JSON** ou **XML**, com pastas `tabela/escopo/` e nomes de ficheiro seguros no Windows.
+Desktop app (**Electron** + **React**) to list tables from ServiceNow `sys_db_object` and export rows via the **Table API** (`/api/now/table/{table}`) as **JSON** or **XML**, under `table/scope/` with Windows-safe file names.
 
-> **Aviso:** credenciais e dados exportados são da sua responsabilidade. Não commite ficheiros exportados nem `.env` com segredos.
+> **Warning:** you are responsible for credentials and exported data. Do not commit exports or a `.env` with secrets.
 
-## Requisitos
+## Requirements
 
-- Node.js **18+** (recomendado LTS)
-- Conta ServiceNow com acesso de leitura às tabelas que pretende exportar
+- Node.js **18+** (LTS recommended)
+- A ServiceNow account with read access to the tables you export
 
-## Instalação e desenvolvimento
+## Install and development
 
 ```bash
 git clone https://github.com/johnvitorconstant/servicenow-scrapper.git
@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Por omissão as **DevTools** não abrem. Para abrir durante o desenvolvimento:
+**DevTools** are closed by default. To open them while developing:
 
 ```bash
 # Windows PowerShell
@@ -31,16 +31,16 @@ $env:ELECTRON_OPEN_DEVTOOLS="1"; npm run dev
 npm run build
 ```
 
-O output fica em `out/`. Para empacotar instaladores, pode acrescentar [electron-builder](https://www.electron.build/) por conta própria.
+Output is in `out/`. To ship installers you can add [electron-builder](https://www.electron.build/) yourself.
 
-## Segurança (resumo)
+## Security (summary)
 
-- Use **HTTPS** na URL da instância.
-- Não coloque **utilizador nem palavra-passe na URL**; use só os campos do formulário.
-- Os ficheiros exportados podem conter **dados pessoais ou internos**; trate o destino no disco como sensível.
-- Execute `npm audit` de vez em quando; atualizar **Electron** pode exigir ajustes (ver [SECURITY.md](./SECURITY.md)).
-- Consulte [SECURITY.md](./SECURITY.md) para reportar vulnerabilidades e para o modelo de ameaças.
+- Prefer **HTTPS** for the instance URL.
+- Do **not** put **username or password in the URL**; use the form fields only.
+- Exported files may contain **personal or internal data**; treat the destination folder as sensitive.
+- Run `npm audit` periodically; upgrading **Electron** may need coordinated changes (see [SECURITY.md](./SECURITY.md)).
+- See [SECURITY.md](./SECURITY.md) for vulnerability reporting and threat model.
 
-## Licença
+## License
 
-MIT — ver [LICENSE](./LICENSE).
+MIT — see [LICENSE](./LICENSE).

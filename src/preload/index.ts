@@ -12,7 +12,7 @@ export type TableRow = {
   scopeKey: string
 }
 
-/** Alinhado ao parâmetro `sysparm_display_value` da Table API. */
+/** Maps to Table API `sysparm_display_value`. */
 export type DisplayValueMode = 'value' | 'display' | 'all'
 
 export type ExportFormat = 'json' | 'xml'
@@ -23,7 +23,7 @@ export type DownloadPayload = SnCredentials & {
   encodedQuery: string
   outputDir: string
   displayValueMode: DisplayValueMode
-  /** Se true, a API devolve o atributo `link` em campos de referência (`sysparm_exclude_reference_link=false`). */
+  /** If true, the API may return the `link` attribute on reference fields (`sysparm_exclude_reference_link=false`). */
   includeReferenceLink: boolean
   exportFormat: ExportFormat
 }
