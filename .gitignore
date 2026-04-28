@@ -1,0 +1,26 @@
+node_modules
+out
+dist
+*.log
+.DS_Store
+Thumbs.db
+
+# Secrets and local env (never commit real credentials)
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.idea/
+.vscode/
+*.local
+*.tsbuildinfo
+
+# Test / coverage
+coverage/
+
+# Packaged apps (if you add electron-builder later)
+release/
+*.dmg
+*.exe
+*.AppImage

@@ -1,0 +1,47 @@
+{
+  "name": "snscrapper",
+  "version": "1.0.0",
+  "description": "Electron app to list ServiceNow tables and export records via the Table API (JSON/XML).",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "servicenow",
+    "electron",
+    "table-api",
+    "export",
+    "sys_db_object"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnvitorconstant/servicenow-scrapper.git"
+  },
+  "bugs": {
+    "url": "https://github.com/johnvitorconstant/servicenow-scrapper/issues"
+  },
+  "homepage": "https://github.com/johnvitorconstant/servicenow-scrapper#readme",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "@vitejs/plugin-react": "^4.2.1",
+    "electron": "^28.2.0",
+    "electron-vite": "^2.3.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.12"
+  }
+}
