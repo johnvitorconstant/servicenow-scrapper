@@ -35,12 +35,12 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/react": "^18.2.48",
-    "@types/react-dom": "^18.2.18",
+    "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.2.1",
     "electron": "^28.2.0",
     "electron-vite": "^2.3.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react-dom": "^19.2.5",
     "typescript": "^5.3.3",
     "vite": "^5.0.12"
   }
