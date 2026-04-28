@@ -47,62 +47,62 @@ function normalizeInstanceUrl(raw: string): string {
   return u.replace(/\/$/, '')
 }
 
-/** Evita protocolos perigosos, SSRF trivial via file:// e credenciais na URL. */
+/** Rejects dangerous protocols, trivial file:// SSRF, and credentials embedded in the URL. */
 function assertInstanceApiBaseUrl(base: string): void {
   if (base.length > MAX_INSTANCE_URL_LEN) {
-    throw new Error('URL da instância excede o tamanho máximo permitido.')
+    throw new Error('Instance URL exceeds the maximum allowed length.')
   }
   let u: URL
   try {
     u = new URL(base)
   } catch {
-    throw new Error('URL da instância inválida.')
+    throw new Error('Invalid instance URL.')
   }
   if (u.protocol !== 'https:' && u.protocol !== 'http:') {
-    throw new Error('Use apenas http ou https na URL da instância.')
+    throw new Error('Instance URL must use http or https only.')
   }
-  if (!u.hostname) throw new Error('Informe o hostname da instância (ex.: dev12345.service-now.com).')
+  if (!u.hostname) throw new Error('Instance hostname is required (e.g. dev12345.service-now.com).')
   if (u.username || u.password) {
-    throw new Error('Não inclua usuário nem senha na URL; use os campos do formulário.')
+    throw new Error('Do not put username or password in the URL; use the form fields.')
   }
   const pathOnly = u.pathname.replace(/\/$/, '') || ''
   if (pathOnly !== '') {
-    throw new Error('Use só a URL raiz da instância, sem caminho (ex.: https://dev.service-now.com).')
+    throw new Error('Use the instance root URL only, with no path (e.g. https://dev.service-now.com).')
   }
 }
 
 function assertValidServiceNowTableName(name: string): void {
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_]*$/.test(name) || name.length > 120) {
-    throw new Error('Nome de tabela inválido.')
+    throw new Error('Invalid table name.')
   }
 }
 
 function assertEncodedQueryLength(encodedQuery: string): void {
   if (encodedQuery.length > MAX_ENCODED_QUERY_LEN) {
-    throw new Error('Encoded query muito longa.')
+    throw new Error('Encoded query is too long.')
   }
 }
 
 function assertTrimmedNonEmptyString(v: unknown, max: number, label: string): string {
-  if (typeof v !== 'string') throw new Error(`${label} inválido.`)
+  if (typeof v !== 'string') throw new Error(`${label} is invalid.`)
   const s = v.trim()
-  if (!s) throw new Error(`${label} obrigatório.`)
-  if (s.length > max) throw new Error(`${label} muito longo.`)
+  if (!s) throw new Error(`${label} is required.`)
+  if (s.length > max) throw new Error(`${label} is too long.`)
   return s
 }
 
 function assertResolvedOutputRoot(raw: string): string {
-  const s = assertTrimmedNonEmptyString(raw, 4096, 'Pasta de destino')
+  const s = assertTrimmedNonEmptyString(raw, 4096, 'Destination folder')
   return path.resolve(s)
 }
 
-/** Impede path traversal ao gravar sob a pasta escolhida (incl. drive diferente no Windows). */
+/** Prevents path traversal when writing under the chosen folder (including another drive on Windows). */
 function assertPathInsideRoot(root: string, targetPath: string): void {
   const resolvedRoot = path.resolve(root)
   const resolvedTarget = path.resolve(targetPath)
   const rel = path.relative(resolvedRoot, resolvedTarget)
   if (rel.startsWith('..') || path.isAbsolute(rel)) {
-    throw new Error('Recusa de gravar fora da pasta de destino.')
+    throw new Error('Refusing to write outside the destination folder.')
   }
 }
 
@@ -120,7 +120,7 @@ function fieldToString(v: unknown): string {
 
 const WIN_INVALID_FILE_CHARS = /[<>:"/\\|?*\u0000-\u001f]/g
 
-/** Nome de pasta seguro no Windows (sem separadores de caminho). */
+/** Windows-safe directory name (no path separators). */
 function sanitizeWindowsPathSegment(raw: string, maxLen = 100): string {
   let s = String(raw ?? '').normalize('NFKC')
   s = s.replace(/[\u200B-\u200D\uFEFF]/g, '')
@@ -136,7 +136,7 @@ function sanitizeWindowsPathSegment(raw: string, maxLen = 100): string {
   return base
 }
 
-/** Prefer display_value (SN Table API com sysparm_display_value=all). */
+/** Prefer display_value (ServiceNow Table API with sysparm_display_value=all). */
 function recordFieldDisplay(v: unknown): string {
   return fieldToString(v).trim()
 }
@@ -181,7 +181,7 @@ function isWindowsReservedBaseName(stem: string): boolean {
   return false
 }
 
-/** Nome de arquivo seguro no Windows (sem caminho). */
+/** Windows-safe file base name (no path characters). */
 function sanitizeWindowsFileBaseName(raw: string): string {
   let s = String(raw || '').normalize('NFKC')
   s = s.replace(/[\u200B-\u200D\uFEFF]/g, '')
@@ -339,9 +339,9 @@ function buildUrl(
 }
 
 ipcMain.handle('sn:list-tables', async (_evt, cred: SnCredentials): Promise<TableRow[]> => {
-  const instanceUrl = assertTrimmedNonEmptyString(cred.instanceUrl, MAX_INSTANCE_URL_LEN, 'URL da instância')
-  const username = assertTrimmedNonEmptyString(cred.username, MAX_CREDENTIAL_FIELD, 'Usuário')
-  const password = assertTrimmedNonEmptyString(cred.password, MAX_CREDENTIAL_FIELD, 'Senha')
+  const instanceUrl = assertTrimmedNonEmptyString(cred.instanceUrl, MAX_INSTANCE_URL_LEN, 'Instance URL')
+  const username = assertTrimmedNonEmptyString(cred.username, MAX_CREDENTIAL_FIELD, 'Username')
+  const password = assertTrimmedNonEmptyString(cred.password, MAX_CREDENTIAL_FIELD, 'Password')
   const base = normalizeInstanceUrl(instanceUrl)
   assertInstanceApiBaseUrl(base)
   const pageSize = 10000
@@ -385,11 +385,11 @@ ipcMain.handle(
     const instanceUrl = assertTrimmedNonEmptyString(
       payload.instanceUrl,
       MAX_INSTANCE_URL_LEN,
-      'URL da instância',
+      'Instance URL',
     )
-    const username = assertTrimmedNonEmptyString(payload.username, MAX_CREDENTIAL_FIELD, 'Usuário')
-    const password = assertTrimmedNonEmptyString(payload.password, MAX_CREDENTIAL_FIELD, 'Senha')
-    const tableName = assertTrimmedNonEmptyString(payload.tableName, 120, 'Tabela')
+    const username = assertTrimmedNonEmptyString(payload.username, MAX_CREDENTIAL_FIELD, 'Username')
+    const password = assertTrimmedNonEmptyString(payload.password, MAX_CREDENTIAL_FIELD, 'Password')
+    const tableName = assertTrimmedNonEmptyString(payload.tableName, 120, 'Table')
     assertValidServiceNowTableName(tableName)
     const encodedQuery =
       typeof payload.encodedQuery === 'string' ? payload.encodedQuery : String(payload.encodedQuery ?? '')
@@ -398,7 +398,7 @@ ipcMain.handle(
     const includeReferenceLink = Boolean(payload.includeReferenceLink)
     const exportFormat = payload.exportFormat === 'xml' ? 'xml' : 'json'
     if (displayValueMode !== 'value' && displayValueMode !== 'display' && displayValueMode !== 'all') {
-      throw new Error('Modo de display value inválido.')
+      throw new Error('Invalid display value mode.')
     }
 
     const limit = Number(payload.limit)
@@ -423,7 +423,7 @@ ipcMain.handle(
       rows = extractRowsFromTableApiXml(parsed, tableName)
       if (!rows.length && xmlText.replace(/\s/g, '').length > 40) {
         throw new Error(
-          'Resposta XML sem registros reconhecidos (estrutura inesperada). Use JSON ou outra instância.',
+          'XML response contained no recognizable records (unexpected shape). Try JSON or another instance.',
         )
       }
     }
